@@ -1,0 +1,8 @@
+{
+  "name": "ownbrain",
+  "productName": "OwnBrain",
+  "version": "0.3.0-alpha",
+  "private": true,
+  "main": "main.cjs",
+  "license": "MIT"
+}

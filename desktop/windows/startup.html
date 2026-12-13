@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'">
+<title>OwnBrain setup</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px system-ui,sans-serif; display:grid; place-items:center; min-height:100vh; margin:0; }
+  main { width:min(85%,420px); text-align:center; }
+  h1 { font-size:32px; letter-spacing:-.04em; }
+  p { line-height:1.5; }
+  progress { width:min(100%,310px); accent-color:#8a79ee; }
+</style>
+<main>
+  <h1>OwnBrain</h1>
+  <p id="status" role="status">Preparing your private workspace…</p>
+  <progress aria-label="Model download progress" max="1"></progress>
+</main>
+<script>
+  window.showOwnBrainStatus = ({ message, progress, error }) => {
+    const indicator = document.querySelector("progress");
+    document.querySelector("#status").textContent = error
+      ? error + " Use Restart OwnBrain from the OwnBrain menu to try again."
+      : message;
+    indicator.hidden = !!error;
+    if (typeof progress === "number") indicator.value = progress;
+    else indicator.removeAttribute("value");
+  };
+</script>
+</html>

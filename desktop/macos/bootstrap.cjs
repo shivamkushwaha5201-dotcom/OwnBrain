@@ -9,6 +9,8 @@ const { pipeline } = require("node:stream/promises");
 
 process.umask(0o077);
 const resources = __dirname;
+const windows = process.platform === "win32";
+const executable = (name) => path.join(bin, windows ? name + ".exe" : name);
 const root = process.env.OWNBRAIN_DATA_DIR;
 if (!root) throw new Error("OwnBrain needs a data directory.");
 const runtime = path.join(root, "runtime");
@@ -31,7 +33,7 @@ function launch(binary, args, cwd, env, logName) {
   const log = fs.openSync(path.join(logs, logName), "a", 0o600);
   let child;
   try {
-    child = spawn(binary, args, { cwd, env, stdio: ["ignore", log, log] });
+    child = spawn(binary, args, { cwd, env, windowsHide: true, stdio: ["ignore", log, log] });
   } finally {
     fs.closeSync(log);
   }
@@ -43,10 +45,16 @@ function launch(binary, args, cwd, env, logName) {
 function stopChildren() {
   stopping = true;
   abortSetup.abort();
+  if (windows) process.stdin.pause();
   for (const child of processes) child.kill("SIGTERM");
 }
 process.on("SIGTERM", stopChildren);
 process.on("SIGINT", stopChildren);
+if (windows) {
+  // The Electron host closes this pipe on quit, including if it crashes.
+  process.stdin.on("end", stopChildren);
+  process.stdin.resume();
+}
 const handleParentExit = setInterval(() => {
   if (process.ppid === 1) stopChildren();
 }, 1000);
@@ -78,18 +86,31 @@ async function prepareRuntime() {
   // Replace app code on upgrade. SQLite, runtime settings, and user files remain in place.
   for (const [name, target] of [["server", server], ["collector", collector]]) {
     await fsp.mkdir(target, { recursive: true, mode: 0o700 });
+    if (windows) {
+      const protectedEntries = new Set([".env", "storage", "hotdir", "node_modules"]);
+      const sourceRoot = path.join(resources, name);
+      for (const entry of await fsp.readdir(target)) {
+        if (!protectedEntries.has(entry))
+          await fsp.rm(path.join(target, entry), { recursive: true, force: true });
+      }
+      for (const entry of await fsp.readdir(sourceRoot)) {
+        if (!protectedEntries.has(entry))
+          await fsp.cp(path.join(sourceRoot, entry), path.join(target, entry), { recursive: true });
+      }
+    } else {
     await completed(launch("/usr/bin/rsync", [
       "-a", "--delete", "--exclude=.env", "--exclude=storage",
       "--exclude=hotdir", "--exclude=node_modules",
       path.join(resources, name) + "/", target + "/",
     ], root, process.env, "prepare.log"), "Preparing " + name);
+    }
     const link = path.join(target, "node_modules");
     const source = path.join(resources, name, "node_modules");
     // The bundle location may change when the user replaces or moves the app.
     await fsp.unlink(link).catch((error) => {
       if (error.code !== "ENOENT") throw error;
     });
-    await fsp.symlink(source, link, "dir");
+    await fsp.symlink(source, link, windows ? "junction" : "dir");
   }
   await fsp.mkdir(path.join(collector, "hotdir"), { recursive: true });
   await fsp.mkdir(path.join(collector, "storage", "tmp"), { recursive: true });
@@ -161,11 +182,11 @@ async function main() {
   status("Preparing your private workspace…");
   await prepareRuntime();
 
-  const node = path.join(bin, "node");
+  const node = executable("node");
   const env = {
     ...process.env,
     NODE_ENV: "production",
-    NODE_OPTIONS: `--require "${path.join(resources, "local-only.cjs")}"`,
+    NODE_OPTIONS: `--require "${path.join(resources, "local-only.cjs").replaceAll("\\", "/")}"`,
     XDG_CACHE_HOME: path.join(root, "cache"),
     CHECKPOINT_DISABLE: "1",
     PERSONAL_LOCAL: "true",
@@ -204,7 +225,7 @@ async function main() {
     });
   }
   function llama(filename, port, alias, args) {
-    monitor(launch(path.join(bin, "llama-server"), [
+    monitor(launch(executable("llama-server"), [
       "--offline", "--cors-origins", "http://127.0.0.1:3001",
       "--host", "127.0.0.1", "--port", port, "-m", path.join(models, filename),
       "-a", alias, "-t", "4", "-np", "1", ...args,

@@ -71,3 +71,7 @@ The first launch downloads and verifies about 1 GB of model weights. OwnBrain sh
 The public alpha uses ad-hoc signing. It has no Apple Developer ID signature or notarization ticket. macOS may block a quarantined copy on first launch. If you trust the downloaded release and your Mac permits it, try opening it once, then follow Apple’s instructions for [opening a non-notarized app](https://support.apple.com/en-us/102445) in System Settings → Privacy & Security. Managed Macs may prohibit this. Check the release checksum before opening.
 
 The desktop build recipe and third-party runtime requirements are documented in [desktop/macos](desktop/macos/README.md).
+
+## Windows x64 desktop alpha
+
+See the [Windows setup guide](desktop/windows/README.md) for installer requirements, local AppData, validation status, and unsigned installer warnings. The Windows package uses the existing OwnBrain interface and local model pipeline.

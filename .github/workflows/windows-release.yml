@@ -1,0 +1,88 @@
+name: OwnBrain Windows x64 installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish v0.3.0-alpha with both installers if all tests pass
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ownbrain-windows-release
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 65
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build standalone Windows installer
+        run: ./desktop/windows/package.ps1 -OutputDir "$env:RUNNER_TEMP/ob"
+      - name: Install into a clean Windows profile
+        run: |
+          $installer = "$env:RUNNER_TEMP/ob/OwnBrain-v0.3.0-alpha-windows-x64-setup.exe"
+          if (Test-Path "$env:LOCALAPPDATA/OwnBrain") { throw 'Expected a clean profile' }
+          $process = Start-Process -FilePath $installer -ArgumentList '/S' -PassThru -Wait
+          if ($process.ExitCode -ne 0) { throw "Installer exited with code $($process.ExitCode)" }
+      - name: Test onboarding, Teacher Mode, persistence, and local documents
+        run: |
+          $tests = "$env:RUNNER_TEMP/ownbrain-tests"
+          npm install --prefix $tests playwright@1.66.0 --ignore-scripts --no-audit --no-fund
+          $env:OWNBRAIN_PLAYWRIGHT_MODULE = "$tests/node_modules/playwright"
+          node ./desktop/windows/smoke.cjs
+      - name: Upload packaged-runtime logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-smoke-logs
+          path: '${{ env.LOCALAPPDATA }}/OwnBrain/logs'
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OwnBrain-Windows-x64
+          path: '${{ runner.temp }}/ob/OwnBrain-v0.3.0-alpha-windows-x64-setup.exe'
+          compression-level: 0
+          if-no-files-found: error
+
+  release:
+    if: inputs.publish
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: OwnBrain-Windows-x64
+      - name: Verify the existing macOS installer and publish both installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          gh release download v0.2.0-alpha --pattern OwnBrain-v0.2.0-alpha-arm64.dmg
+          echo 'b14df6dd8eddd1de92f50b3f281783cb96e2108e04ab4cd3376c14e9e67cd52f  OwnBrain-v0.2.0-alpha-arm64.dmg' | sha256sum --check
+          sha256sum OwnBrain-v0.2.0-alpha-arm64.dmg OwnBrain-v0.3.0-alpha-windows-x64-setup.exe > SHA256SUMS.txt
+          cat > release-notes.md <<'NOTES'
+          First Windows x64 installer, alongside the unchanged Apple Silicon macOS DMG.
+
+          The Windows build bundles Electron, Node.js, the document collector, SQLite, and llama.cpp. First launch verifies and downloads roughly 1 GB of models. Approved memories and user data remain in local AppData.
+
+          The installer and packaged UI were tested on a clean Windows Server 2022 x64 runner. Windows 10 and Windows 11 desktop editions were not tested. The Windows installer is unsigned. The macOS DMG is ad-hoc signed and unnotarized.
+
+          See the README for system requirements and setup. Use SHA256SUMS.txt to verify both downloads.
+          NOTES
+          gh release create v0.3.0-alpha --target "$RELEASE_COMMIT" --prerelease --title "OwnBrain v0.3.0-alpha" --notes-file release-notes.md \
+            OwnBrain-v0.3.0-alpha-windows-x64-setup.exe OwnBrain-v0.2.0-alpha-arm64.dmg SHA256SUMS.txt
