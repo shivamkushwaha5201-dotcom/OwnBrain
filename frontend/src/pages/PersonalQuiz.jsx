@@ -1,3 +1,9 @@
+import {
+  ArrowRight,
+  ChatsCircle,
+  HardDrives,
+  ShieldCheck,
+} from "@phosphor-icons/react";
 import "./PersonalQuiz.css";
 import React, { useState } from "react";
 import Workspace from "@/models/workspace";
@@ -64,68 +70,104 @@ export default function PersonalQuiz() {
     }
   }
   return (
-    <main className="ownbrain-onboarding min-h-screen flex items-center justify-center p-6">
-      <form className="w-full max-w-lg flex flex-col gap-5" onSubmit={submit}>
-        <div className="text-sm text-zinc-400">
-          <img src="/ownbrain.png" alt="" className="inline-block w-9 h-9 mr-2" />
-          <strong className="text-white">OwnBrain</strong> · Setup {questions.length + 1} of 3
-        </div>
-        <h1 className="text-3xl font-semibold">
-          {question || "Meet your personal AI"}
-        </h1>
-        {!question && (
-          <p className="text-zinc-300">
-            Your AI. Your Knowledge. Your Control.
-            <br />A few words are enough. Your answers stay on this device.
+    <main className="ownbrain-onboarding">
+      <div className="ob-setup-window">
+        <aside className="ob-setup-aside">
+          <div className="ob-brand">
+            <img src="/ownbrain.png" alt="" />
+            <span>OwnBrain</span>
+          </div>
+          <div className="ob-setup-intro">
+            <h2>
+              Your AI.
+              <br /> Your Knowledge.
+              <br /> Your Control.
+            </h2>
+            <p>Build a personal AI around the way you work.</p>
+          </div>
+          <ul className="ob-setup-benefits">
+            <li>
+              <HardDrives size={18} aria-hidden="true" /> Runs on this device
+            </li>
+            <li>
+              <ChatsCircle size={18} aria-hidden="true" /> Learns from what you
+              save
+            </li>
+            <li>
+              <ShieldCheck size={18} aria-hidden="true" /> Your answers stay
+              local
+            </li>
+          </ul>
+        </aside>
+        <form className="ob-setup-form" onSubmit={submit}>
+          <div className="ob-setup-progress">
+            <span>Step {questions.length + 1} of 3</span>
+            <span className="ob-progress-bars" aria-hidden="true">
+              {[0, 1, 2].map((step) => (
+                <i key={step} data-complete={step <= questions.length} />
+              ))}
+            </span>
+          </div>
+          <h1>{question || "Make it yours."}</h1>
+          <p className="ob-setup-description">
+            {question
+              ? "A short answer is enough to tailor your workspace."
+              : "Tell us a little about your work to set up your personal workspace."}
           </p>
-        )}
-        {question ? (
-          <textarea
-            required
-            autoFocus
-            aria-label="Your answer"
-            maxLength={400}
-            rows={4}
-            value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
-            className="rounded-lg bg-zinc-800 p-3"
-            placeholder="Share an example or type “No preference”"
-          />
-        ) : (
-          Object.entries(fields).map(([key, label], i) => (
-            <label key={key}>
-              {label}
-              <input
-                required
-                pattern=".*\S.*"
-                maxLength={400}
-                disabled={busy}
-                className="mt-2 w-full bg-zinc-800 rounded-lg p-3"
-                placeholder={hints[i]}
-                value={profile[key] || ""}
-                onChange={(e) =>
-                  setProfile({ ...profile, [key]: e.target.value })
-                }
-              />
-            </label>
-          ))
-        )}
-        {error && (
-          <p role="alert" className="text-red-300">
-            {error}
-          </p>
-        )}
-        <button
-          disabled={busy || (!!question && !answer.trim())}
-          className="bg-white text-zinc-900 p-3 rounded-lg font-medium disabled:opacity-50"
-        >
-          {busy
-            ? "Working locally…"
-            : questions.length === 2
-              ? "Create my AI"
-              : "Continue"}
-        </button>
-      </form>
+          <div className="ob-setup-fields">
+            {question ? (
+              <label>
+                Your answer
+                <textarea
+                  key={questions.length}
+                  required
+                  autoFocus
+                  maxLength={400}
+                  rows={5}
+                  value={answer}
+                  onChange={(e) => setAnswer(e.target.value)}
+                  placeholder="Share an example or type “No preference”"
+                />
+              </label>
+            ) : (
+              Object.entries(fields).map(([key, label], i) => (
+                <label key={key}>
+                  {label}
+                  <input
+                    required
+                    pattern=".*\S.*"
+                    maxLength={400}
+                    disabled={busy}
+                    placeholder={hints[i]}
+                    value={profile[key] || ""}
+                    onChange={(e) =>
+                      setProfile({ ...profile, [key]: e.target.value })
+                    }
+                  />
+                </label>
+              ))
+            )}
+          </div>
+          {error && (
+            <p role="alert" className="ob-setup-error">
+              {error}
+            </p>
+          )}
+          <div className="ob-setup-actions">
+            <button
+              className="ob-primary"
+              disabled={busy || (!!question && !answer.trim())}
+            >
+              {busy
+                ? "Working locally…"
+                : questions.length === 2
+                  ? "Create my AI"
+                  : "Continue"}
+              {!busy && <ArrowRight size={17} aria-hidden="true" />}
+            </button>
+          </div>
+        </form>
+      </div>
     </main>
   );
 }

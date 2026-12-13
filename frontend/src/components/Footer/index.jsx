@@ -52,7 +52,7 @@ export default function Footer() {
         <div className="flex space-x-4">
           <div className="flex w-fit">
             <Link
-              to={paths.github()}
+              to="https://github.com/shivamkushwaha5201-dotcom/OwnBrain"
               target="_blank"
               rel="noreferrer"
               className="transition-all duration-300 p-2 rounded-full bg-theme-sidebar-footer-icon hover:bg-theme-sidebar-footer-icon-hover"
@@ -68,7 +68,7 @@ export default function Footer() {
           </div>
           <div className="flex w-fit">
             <Link
-              to={paths.docs()}
+              to="https://github.com/shivamkushwaha5201-dotcom/OwnBrain#readme"
               target="_blank"
               rel="noreferrer"
               className="transition-all duration-300 p-2 rounded-full bg-theme-sidebar-footer-icon hover:bg-theme-sidebar-footer-icon-hover"
@@ -88,9 +88,9 @@ export default function Footer() {
               target="_blank"
               rel="noreferrer"
               className="transition-all duration-300 p-2 rounded-full bg-theme-sidebar-footer-icon hover:bg-theme-sidebar-footer-icon-hover"
-              aria-label="Join the discussion on GitHub"
+              aria-label="Upstream project discussions"
               data-tooltip-id="footer-item"
-              data-tooltip-content="Join the OwnBrain community discussions"
+              data-tooltip-content="AnythingLLM upstream discussions"
             >
               <ChatsCircle
                 weight="fill"

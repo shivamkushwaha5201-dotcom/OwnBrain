@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import AnythingLLMIcon from "@/media/logo/anything-llm-icon.png";
+import OwnBrainIcon from "@/media/logo/anything-llm-icon.png";
 import WorkspaceLLMItem from "./WorkspaceLLMItem";
 import { ALL_LLM_PROVIDERS } from "@/pages/GeneralSettings/LLMPreference";
 import ChatModelSelection from "./ChatModelSelection";
@@ -26,7 +26,7 @@ const DISABLED_PROVIDERS = [];
 const LLM_DEFAULT = {
   name: "System default",
   value: "default",
-  logo: AnythingLLMIcon,
+  logo: OwnBrainIcon,
   options: () => <React.Fragment />,
   description: "Use the system LLM preference for this workspace.",
   requiredConfig: [],

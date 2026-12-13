@@ -522,15 +522,16 @@ export default function ChatContainer({
             workspace={workspace}
             threadSlug={activeThreadSlug}
           />
-          <div className="flex-1 min-w-0 relative md:rounded-[16px] bg-zinc-900 light:bg-white w-full h-full overflow-hidden border-none light:border-solid light:border light:border-theme-modal-border">
+          <div className="ob-chat-surface flex-1 min-w-0 relative md:rounded-[16px] bg-zinc-900 light:bg-white w-full h-full overflow-hidden border-none light:border-solid light:border light:border-theme-modal-border">
             {isMobile && <SidebarMobileHeader />}
             <WorkspaceModelPicker workspaceSlug={workspace.slug} />
             <DnDFileUploaderWrapper>
               <div className="flex flex-col h-full w-full items-center justify-center">
-                <div className="flex flex-col items-center w-full max-w-[750px]">
-                  <h1 className="text-white text-2xl md:text-[32px] md:leading-10 mb-11 text-center">
-                    {greeting}
-                  </h1>
+                <div className="ob-chat-welcome flex flex-col items-center w-full max-w-[750px]">
+                  <img className="ob-chat-mark" src="/ownbrain.png" alt="" />
+                  <div className="ob-workspace-label">{workspace.name}</div>
+                  <h1>{greeting}</h1>
+                  <p className="ob-welcome-copy">Start a conversation, bring in a document, or teach your AI something worth remembering.</p>
                   <PromptInput
                     workspace={workspace}
                     submit={handleSubmit}
@@ -580,11 +581,11 @@ export default function ChatContainer({
           workspace={workspace}
           threadSlug={activeThreadSlug}
         />
-        <div className="flex-1 min-w-0 relative md:rounded-[16px] bg-zinc-900 light:bg-white text-white light:text-slate-900 h-full overflow-hidden border-none light:border-solid light:border light:border-theme-modal-border">
+        <div className="ob-chat-surface flex-1 min-w-0 relative md:rounded-[16px] bg-zinc-900 light:bg-white text-white light:text-slate-900 h-full overflow-hidden border-none light:border-solid light:border light:border-theme-modal-border">
           {isMobile && <SidebarMobileHeader />}
           <WorkspaceModelPicker workspaceSlug={workspace.slug} />
           <DnDFileUploaderWrapper>
-            <div className="flex flex-col h-full w-full pb-20 md:pb-0">
+            <div className="ob-chat-thread flex flex-col h-full w-full pb-20 md:pb-0">
               <div className="contents">
                 <MetricsProvider>
                   <ChatHistory

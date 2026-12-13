@@ -1,18 +1,157 @@
 .ownbrain-onboarding {
-  background: #18181b;
-  color: #fafafa;
-  color-scheme: dark;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: max(24px, 5vh) 24px;
+  overflow: auto;
+  background: var(--ob-bg);
+  color: var(--ob-text);
 }
-.ownbrain-onboarding :is(input, textarea) {
-  background: #27272a;
-  color: #fafafa;
-  border: 1px solid #71717a;
+.ob-setup-window {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.2fr);
+  width: min(100%, 960px);
+  min-height: 620px;
+  border: 1px solid var(--ob-line);
+  border-radius: 28px;
+  background: var(--ob-surface);
+  box-shadow: var(--ob-shadow);
+  overflow: hidden;
+  animation: ob-enter 260ms ease-out both;
 }
-.ownbrain-onboarding :is(input, textarea)::placeholder {
-  color: #b4b4bd;
+.ob-setup-aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: clamp(28px, 4vw, 50px);
+  background: var(--ob-aside);
+  border-inline-end: 1px solid var(--ob-line);
+}
+.ob-setup-intro h2 {
+  font-size: clamp(34px, 4.2vw, 56px);
+  line-height: 1.04;
+  font-weight: 650;
+  letter-spacing: -0.06em;
+}
+.ob-setup-intro p {
+  color: var(--ob-muted);
+  margin-top: 20px;
+  max-width: 24ch;
+}
+.ob-setup-benefits {
+  display: grid;
+  gap: 14px;
+  color: var(--ob-muted);
+  font-size: 14px;
+}
+.ob-setup-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ob-setup-benefits svg {
+  color: var(--ob-accent-text);
+  flex-shrink: 0;
+}
+.ob-setup-form {
+  padding: clamp(26px, 4vw, 54px);
+  align-self: center;
+  min-width: 0;
+}
+.ob-setup-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  color: var(--ob-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ob-progress-bars {
+  display: flex;
+  gap: 5px;
+}
+.ob-progress-bars i {
+  width: 23px;
+  height: 4px;
+  border-radius: 8px;
+  background: var(--ob-control-line);
+}
+.ob-progress-bars i[data-complete="true"] {
+  background: var(--ob-accent);
+}
+.ob-setup-form h1 {
+  font-size: clamp(27px, 3.4vw, 46px);
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  line-height: 1.13;
+  text-wrap: balance;
+}
+.ob-setup-description {
+  margin: 12px 0 23px;
+  line-height: 1.5;
+  color: var(--ob-muted);
+}
+.ob-setup-fields {
+  display: grid;
+  gap: 14px;
+}
+.ob-setup-fields label {
+  font-size: 14px;
+  font-weight: 600;
+  display: grid;
+  gap: 7px;
+}
+.ob-setup-fields :is(input, textarea) {
+  width: 100%;
+  border-radius: 11px;
+  padding: 11px 13px;
+  border: 1px solid var(--ob-control-line);
+  background: var(--ob-field);
+  color: var(--ob-text);
+  font-size: 16px;
+  font-weight: 400;
+}
+.ob-setup-fields textarea {
+  resize: vertical;
+}
+.ob-setup-fields :is(input, textarea)::placeholder {
+  color: var(--ob-muted);
   opacity: 1;
 }
-.ownbrain-onboarding :is(input, textarea, button):focus-visible {
-  outline: 2px solid #8de9ce;
-  outline-offset: 2px;
+.ob-setup-actions {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+.ob-setup-error {
+  color: var(--ob-danger);
+  margin-top: 12px;
+}
+@media (max-width: 680px) {
+  .ownbrain-onboarding {
+    padding: 16px;
+  }
+  .ob-setup-window {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .ob-setup-aside {
+    gap: 18px;
+    padding: 22px 26px;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--ob-line);
+  }
+  .ob-setup-intro h2 {
+    font-size: 27px;
+  }
+  .ob-setup-intro h2 br {
+    display: none;
+  }
+  .ob-setup-intro p,
+  .ob-setup-benefits {
+    display: none;
+  }
 }

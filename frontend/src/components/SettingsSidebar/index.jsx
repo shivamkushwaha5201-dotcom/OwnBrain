@@ -136,10 +136,11 @@ export default function SettingsSidebar() {
 
   return (
     <>
-      <div>
+      <div className="ob-settings-sidebar">
         <Link
           to={paths.home()}
-          className="flex shrink-0 items-center justify-start mx-[20.5px] my-[18px]"
+          aria-label="OwnBrain home"
+          className="ob-sidebar-brand ob-brand"
         >
           <img
             src={logo}
@@ -147,10 +148,11 @@ export default function SettingsSidebar() {
             className="rounded max-h-[24px]"
             style={{ objectFit: "contain" }}
           />
+          <span>OwnBrain</span>
         </Link>
         <div
           ref={sidebarRef}
-          className="transition-all duration-500 relative m-[16px] rounded-[16px] bg-zinc-925 light:bg-slate-200 border-[2px] border-theme-sidebar-border light:border-none min-w-[250px] p-[10px] h-[calc(100%-76px)]"
+          className="ob-sidebar-content transition-all duration-500 relative m-[16px] rounded-[16px] bg-zinc-925 light:bg-slate-200 border-[2px] border-theme-sidebar-border light:border-none min-w-[250px] p-[10px] h-[calc(100%-76px)]"
         >
           <div className="w-full h-full flex flex-col overflow-x-hidden items-between min-w-[235px]">
             <div className="text-theme-text-secondary text-sm font-medium uppercase mt-[4px] mb-0 ml-2">
@@ -173,7 +175,7 @@ export default function SettingsSidebar() {
                 </div>
               </div>
             </div>
-            <div className="absolute bottom-0 left-0 right-0 pt-4 pb-3 rounded-b-[16px] bg-zinc-925/80 light:bg-slate-200/80 backdrop-filter backdrop-blur-md z-10">
+            <div className="ob-sidebar-footer absolute bottom-0 left-0 right-0 pt-4 pb-3 rounded-b-[16px] bg-zinc-925/80 light:bg-slate-200/80 backdrop-filter backdrop-blur-md z-10">
               <Footer />
             </div>
           </div>

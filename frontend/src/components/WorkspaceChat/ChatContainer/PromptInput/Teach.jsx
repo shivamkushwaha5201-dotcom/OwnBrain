@@ -1,3 +1,4 @@
+import { BookOpenText, GraduationCap } from "@phosphor-icons/react";
 import "./Teach.css";
 import React, { useRef, useState } from "react";
 import { API_BASE } from "@/utils/constants";
@@ -87,24 +88,22 @@ export default function Teach({ slug }) {
     <>
       <button
         type="button"
-        className="text-sm px-2 py-1 rounded-lg text-white light:text-slate-700 hover:bg-zinc-500/20"
+        className="ob-memory-button ob-teach-button"
         onClick={() => open()}
       >
-        Teach
+        <GraduationCap size={17} aria-hidden="true" />
+        <span>Teach</span>
       </button>
-      <button
-        type="button"
-        className="text-xs px-2 py-1 text-white light:text-slate-700"
-        onClick={() => open()}
-      >
-        Saved Memories
+      <button type="button" className="ob-memory-button" onClick={() => open()}>
+        <BookOpenText size={16} aria-hidden="true" />
+        <span>Saved Memories</span>
       </button>
       <dialog
         ref={dialog}
-        className="teach-dialog m-auto bg-zinc-800 rounded-xl p-6 text-white w-full max-w-md"
+        className="ob-teach-dialog teach-dialog m-auto bg-zinc-800 rounded-xl p-6 text-white w-full max-w-md"
         onKeyDown={(e) => e.stopPropagation()}
       >
-        <h2 className="text-xl font-semibold">Teach your AI</h2>
+        <h2 className="text-xl font-semibold">Teacher Mode</h2>
         <p className="my-3 text-sm text-zinc-300">
           Approve a fact here to remember it across threads. Sending it in chat
           only shares it with that conversation.
@@ -124,7 +123,7 @@ export default function Teach({ slug }) {
                       disabled={busy}
                       onClick={() => {
                         setReplaceId(String(id));
-                        setNote("");
+                        setNote(content);
                         setStatus("");
                       }}
                     >
@@ -199,7 +198,7 @@ export default function Teach({ slug }) {
           </button>
           <button
             type="button"
-            className="rounded-lg px-3 py-2 bg-white text-zinc-900 disabled:opacity-50"
+            className="ob-primary"
             disabled={busy || !note.trim()}
             onClick={save}
           >

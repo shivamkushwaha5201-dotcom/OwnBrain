@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>ai.ownbrain.desktop</string>
+  <key>CFBundleName</key><string>OwnBrain</string>
+  <key>CFBundleDisplayName</key><string>OwnBrain</string>
+  <key>CFBundleExecutable</key><string>OwnBrain</string>
+  <key>CFBundleIconFile</key><string>OwnBrain.icns</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>0.2.0</string>
+  <key>CFBundleVersion</key><string>200</string>
+  <key>LSMinimumSystemVersion</key><string>26.0</string>
+  <key>LSArchitecturePriority</key><array><string>arm64</string></array>
+  <key>LSRequiresNativeExecution</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSAppTransportSecurity</key>
+  <dict><key>NSAllowsLocalNetworking</key><true/></dict>
+  <key>NSHumanReadableCopyright</key>
+  <string>OwnBrain contributors. Based on AnythingLLM, copyright Mintplex Labs Inc. and contributors. MIT license.</string>
+</dict>
+</plist>

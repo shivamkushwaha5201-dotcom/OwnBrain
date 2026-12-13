@@ -81,7 +81,7 @@ export function ToggleSidebarButton({ showSidebar, setShowSidebar }) {
     <>
       <button
         type="button"
-        className={`hidden md:block border-none bg-transparent outline-none ring-0 absolute transition-all duration-500 z-10 ${showSidebar ? "top-[18px] left-[248px]" : "top-[20px] left-[30px]"}`}
+        className={`ob-sidebar-toggle hidden md:block border-none bg-transparent outline-none ring-0 absolute transition-all duration-500 z-10 ${showSidebar ? "top-[20px] left-[215px]" : "top-[25px] left-[28px]"}`}
         onClick={() => setShowSidebar((prev) => !prev)}
         data-tooltip-id="sidebar-toggle"
         data-tooltip-content={
@@ -89,6 +89,7 @@ export function ToggleSidebarButton({ showSidebar, setShowSidebar }) {
             ? `Hide Sidebar (${shortcut})`
             : `Show Sidebar (${shortcut})`
         }
+        aria-expanded={showSidebar}
         aria-label={
           showSidebar
             ? `Hide Sidebar (${shortcut})`

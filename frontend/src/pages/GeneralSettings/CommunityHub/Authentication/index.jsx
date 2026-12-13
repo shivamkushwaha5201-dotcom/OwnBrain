@@ -55,7 +55,7 @@ function useCommunityHubAuthentication() {
       if (!response.success)
         return showToast("Failed to disconnect from hub", "error");
       setHasChanges(false);
-      showToast("Disconnected from AnythingLLM Community Hub", "success");
+      showToast("Disconnected from upstream Community Hub", "success");
       setOriginalConnectionKey("");
       setConnectionKey("");
     } catch (error) {
@@ -122,13 +122,13 @@ export default function CommunityHubAuthentication() {
           <div className="w-full flex flex-col gap-y-1 pb-6 border-white light:border-theme-sidebar-border border-b-2 border-opacity-10">
             <div className="items-center">
               <p className="text-lg leading-6 font-bold text-theme-text-primary">
-                Your AnythingLLM Community Hub Account
+                Your upstream Community Hub Account
               </p>
             </div>
             <p className="text-xs leading-[18px] font-base text-theme-text-secondary">
-              Connecting your AnythingLLM Community Hub account allows you to
-              access your <b>private</b> AnythingLLM Community Hub items as well
-              as upload your own items to the AnythingLLM Community Hub.
+              Connecting your upstream Community Hub account allows you to
+              access your <b>private</b> upstream Community Hub items as well
+              as upload your own items to the upstream Community Hub.
             </p>
           </div>
 
@@ -138,18 +138,18 @@ export default function CommunityHubAuthentication() {
                 <div className="gap-x-2 flex items-center">
                   <Info size={25} />
                   <h1 className="text-lg font-semibold">
-                    Why connect my AnythingLLM Community Hub account?
+                    Why connect my upstream Community Hub account?
                   </h1>
                 </div>
                 <p className="text-sm text-theme-text-secondary">
-                  Connecting your AnythingLLM Community Hub account allows you
+                  Connecting your upstream Community Hub account allows you
                   to pull in your <b>private</b> items from the OwnBrain
                   Community Hub as well as upload your own items to the
-                  AnythingLLM Community Hub.
+                  upstream Community Hub.
                   <br />
                   <br />
                   <i>
-                    You do not need to connect your AnythingLLM Community Hub
+                    You do not need to connect your upstream Community Hub
                     account to pull in public items from the OwnBrain
                     Community Hub.
                   </i>
@@ -178,7 +178,7 @@ export default function CommunityHubAuthentication() {
                     href={paths.communityHub.profile()}
                     className="underline text-primary-button"
                   >
-                    AnythingLLM Community Hub profile page
+                    upstream Community Hub profile page
                   </a>
                   .
                 </p>

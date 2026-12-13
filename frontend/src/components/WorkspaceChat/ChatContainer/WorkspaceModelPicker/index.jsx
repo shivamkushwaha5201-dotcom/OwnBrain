@@ -1,3 +1,4 @@
+import { CaretDown } from "@phosphor-icons/react";
 import { useState, useEffect } from "react";
 import { isAdmin } from "@/utils/permissions";
 import { useParams } from "react-router-dom";
@@ -18,12 +19,12 @@ import { SIDEBAR_TOGGLE_EVENT } from "@/components/Sidebar/SidebarToggle";
 
 async function resolveModelName(workspace, systemSettings, t) {
   const effectiveProvider =
-    workspace.chatProvider ?? systemSettings?.LLMProvider;
+    workspace?.chatProvider ?? systemSettings?.LLMProvider;
 
   if (effectiveProvider !== "anythingllm-router")
-    return workspace.chatModel ?? systemSettings?.LLMModel ?? "";
+    return workspace?.chatModel ?? systemSettings?.LLMModel ?? "";
 
-  const routerId = workspace.router_id || systemSettings?.ModelRouterId;
+  const routerId = workspace?.router_id || systemSettings?.ModelRouterId;
   if (!routerId) return t("model-router.metrics.model-router-default");
 
   const { router } = await ModelRouterAPI.get(routerId);
@@ -106,14 +107,16 @@ export default function WorkspaceModelPicker({ workspaceSlug = null }) {
         />
       )}
       <div
-        className={`hidden md:block absolute top-2 z-30 transition-all duration-500 ${
+        className={`ob-model-picker hidden md:block absolute top-2 z-30 transition-all duration-500 ${
           sidebarOpen ? "left-3" : "left-11"
         }`}
       >
         <button
           type="button"
           onClick={() => setShowSelector(!showSelector)}
-          className={`group border-none cursor-pointer px-2.5 py-1 flex items-center rounded-full transition-all ${
+          aria-expanded={showSelector}
+          aria-label={`Select model ${modelName}`.trim()}
+          className={`ob-model-button group border-none cursor-pointer px-2.5 py-1 flex items-center rounded-full transition-all ${
             showSelector
               ? "bg-zinc-700 light:bg-slate-200"
               : "hover:bg-zinc-700 light:hover:bg-slate-200"
@@ -128,10 +131,11 @@ export default function WorkspaceModelPicker({ workspaceSlug = null }) {
           >
             {modelName || t("chat_window.select_model")}
           </span>
+          <CaretDown size={12} aria-hidden="true" />
         </button>
 
         {showSelector && (
-          <div className="absolute left-0 top-full mt-1 bg-zinc-800 light:bg-white border border-zinc-700 light:border-slate-300 rounded-xl shadow-lg w-[620px] overflow-hidden">
+          <div className="ob-model-panel absolute left-0 top-full mt-1 bg-zinc-800 light:bg-white border border-zinc-700 light:border-slate-300 rounded-xl shadow-lg w-[620px] overflow-hidden">
             <LLMSelectorModal
               key={refreshKey}
               workspaceSlug={slug}
