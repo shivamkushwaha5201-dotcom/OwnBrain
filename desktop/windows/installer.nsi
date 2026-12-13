@@ -6,7 +6,7 @@ Name "OwnBrain"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\OwnBrain"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+SetCompressor /FINAL zlib
 VIProductVersion "0.3.0.0"
 VIAddVersionKey "ProductName" "OwnBrain"
 VIAddVersionKey "CompanyName" "OwnBrain contributors"

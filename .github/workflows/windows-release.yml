@@ -32,6 +32,7 @@ jobs:
       - name: Install into a clean Windows profile
         run: |
           $installer = "$env:RUNNER_TEMP/ob/OwnBrain-v0.3.0-alpha-windows-x64-setup.exe"
+          "OWNBRAIN_SMOKE_LOGS=$env:LOCALAPPDATA/OwnBrain/logs" | Out-File -FilePath $env:GITHUB_ENV -Append
           if (Test-Path "$env:LOCALAPPDATA/OwnBrain") { throw 'Expected a clean profile' }
           $process = Start-Process -FilePath $installer -ArgumentList '/S' -PassThru -Wait
           if ($process.ExitCode -ne 0) { throw "Installer exited with code $($process.ExitCode)" }
@@ -46,7 +47,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: windows-smoke-logs
-          path: '${{ env.LOCALAPPDATA }}/OwnBrain/logs'
+          path: '${{ env.OWNBRAIN_SMOKE_LOGS }}'
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:

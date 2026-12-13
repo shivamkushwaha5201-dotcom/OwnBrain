@@ -98,11 +98,11 @@ async function prepareRuntime() {
           await fsp.cp(path.join(sourceRoot, entry), path.join(target, entry), { recursive: true });
       }
     } else {
-    await completed(launch("/usr/bin/rsync", [
-      "-a", "--delete", "--exclude=.env", "--exclude=storage",
-      "--exclude=hotdir", "--exclude=node_modules",
-      path.join(resources, name) + "/", target + "/",
-    ], root, process.env, "prepare.log"), "Preparing " + name);
+      await completed(launch("/usr/bin/rsync", [
+        "-a", "--delete", "--exclude=.env", "--exclude=storage",
+        "--exclude=hotdir", "--exclude=node_modules",
+        path.join(resources, name) + "/", target + "/",
+      ], root, process.env, "prepare.log"), "Preparing " + name);
     }
     const link = path.join(target, "node_modules");
     const source = path.join(resources, name, "node_modules");
