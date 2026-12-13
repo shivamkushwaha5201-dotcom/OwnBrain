@@ -1,6 +1,7 @@
 import React, { memo, useLayoutEffect, useRef, useState } from "react";
 import { Info, Warning } from "@phosphor-icons/react";
 import Actions from "./Actions";
+import Memory from "@/models/memory";
 import renderMarkdown from "@/utils/chat/markdown";
 import Citations from "../Citation";
 import { v4 } from "uuid";
@@ -20,6 +21,36 @@ import { chatQueryRefusalResponse } from "@/utils/chat";
 import HistoricalOutputs from "./HistoricalOutputs";
 import HistoricalClarifyingQuestions from "./HistoricalClarifyingQuestions";
 import { openImageLightbox } from "@/components/ImageLightbox";
+
+function SaveMessageMemory({ slug, message }) {
+  const [saving, setSaving] = useState(false);
+  const [status, setStatus] = useState("");
+  async function save() {
+    setSaving(true);
+    setStatus("");
+    try {
+      await Memory.saveTaught(slug, message);
+      setStatus("Saved to this workspace’s memories.");
+    } catch (error) {
+      setStatus(error.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <div className="mt-2 text-xs text-zinc-300 light:text-slate-600">
+      <button
+        type="button"
+        className="hover:underline"
+        disabled={saving}
+        onClick={save}
+      >
+        {saving ? "Saving…" : "Save as memory"}
+      </button>
+      {status && <p role="status">{status}</p>}
+    </div>
+  );
+}
 
 function hasVisibleContent(message) {
   if (!message) return false;
@@ -133,6 +164,15 @@ const HistoricalMessage = ({
               <ChatAttachments attachments={attachments} />
             </TruncatableContent>
           </div>
+          {workspace?.slug &&
+            message?.trim() &&
+            message.trim().length <= 500 && (
+              <SaveMessageMemory
+                key={message}
+                slug={workspace.slug}
+                message={message}
+              />
+            )}
           <Actions
             message={message}
             feedbackScore={feedbackScore}

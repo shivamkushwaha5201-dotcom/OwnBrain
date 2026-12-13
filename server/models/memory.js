@@ -42,6 +42,38 @@ const Memory = {
     },
   },
 
+  async teach(userId, workspaceId, content, replaceId) {
+    const scope = { userId: userId ?? null, workspaceId, scope: "taught" };
+    if (replaceId === undefined) {
+      const data = { ...scope, content };
+      return prisma.$transaction(async (tx) => {
+        const existing = await tx.memories.findFirst({ where: data });
+        return existing ?? tx.memories.create({ data });
+      });
+    }
+
+    const [memory] = await prisma.memories.updateManyAndReturn({
+      where: { ...scope, id: replaceId },
+      data: { content, updatedAt: new Date() },
+    });
+    return memory;
+  },
+
+  async deleteTaught(userId, workspaceId, id) {
+    const { count } = await prisma.memories.deleteMany({
+      where: { userId: userId ?? null, workspaceId, scope: "taught", id },
+    });
+    return count === 1;
+  },
+
+  async taughtForWorkspace(userId, workspaceId) {
+    return prisma.memories.findMany({
+      where: { userId: userId ?? null, workspaceId, scope: "taught" },
+      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+      select: { id: true, content: true },
+    });
+  },
+
   /**
    * List a user's workspace-scoped memories, newest first.
    * @param {number|null} userId

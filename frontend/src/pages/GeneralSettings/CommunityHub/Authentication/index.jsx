@@ -143,14 +143,14 @@ export default function CommunityHubAuthentication() {
                 </div>
                 <p className="text-sm text-theme-text-secondary">
                   Connecting your AnythingLLM Community Hub account allows you
-                  to pull in your <b>private</b> items from the AnythingLLM
+                  to pull in your <b>private</b> items from the OwnBrain
                   Community Hub as well as upload your own items to the
                   AnythingLLM Community Hub.
                   <br />
                   <br />
                   <i>
                     You do not need to connect your AnythingLLM Community Hub
-                    account to pull in public items from the AnythingLLM
+                    account to pull in public items from the OwnBrain
                     Community Hub.
                   </i>
                 </p>
@@ -162,14 +162,14 @@ export default function CommunityHubAuthentication() {
           <div className="mt-6 mb-12">
             <div className="flex flex-col w-full max-w-[400px]">
               <label className="text-theme-text-primary text-sm font-semibold block mb-2">
-                AnythingLLM Hub API Key
+                OwnBrain Hub API Key
               </label>
               <input
                 type="password"
                 value={connectionKey || ""}
                 onChange={onConnectionKeyChange}
                 className="border-none bg-theme-settings-input-bg text-theme-text-primary placeholder:text-theme-settings-input-placeholder text-sm rounded-lg focus:outline-primary-button active:outline-primary-button outline-none block w-full p-2.5"
-                placeholder="Enter your AnythingLLM Hub API key"
+                placeholder="Enter your OwnBrain Hub API key"
               />
               <div className="flex items-center justify-between mt-2">
                 <p className="text-theme-text-secondary text-xs">

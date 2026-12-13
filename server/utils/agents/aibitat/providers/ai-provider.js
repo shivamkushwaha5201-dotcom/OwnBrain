@@ -27,9 +27,6 @@ const { parseLMStudioBasePath } = require("../../../AiProviders/lmStudio");
 const { parseFoundryBasePath } = require("../../../AiProviders/foundry");
 const { parseOMLXBasePath } = require("../../../AiProviders/omlx");
 const { AzureOpenAiLLM } = require("../../../AiProviders/azureOpenAi");
-const {
-  SystemPromptVariables,
-} = require("../../../../models/systemPromptVariables");
 const { OllamaAILLM } = require("../../../AiProviders/ollama");
 const { LlmmanLLM } = require("../../../AiProviders/llmman");
 const { bindAbortSignal } = require("../../../helpers/abortSignals");
@@ -634,22 +631,8 @@ class Provider {
    * @returns {Promise<string>}
    */
   static async systemPrompt({ workspace = null, user = null, prompt = "" }) {
-    const { SystemSettings } = require("../../../../models/systemSettings");
-    const { promptWithMemories } = require("../../../memories");
-    const basePrompt =
-      workspace?.openAiPrompt ?? SystemSettings.saneDefaultSystemPrompt;
-    const systemPrompt =
-      await SystemPromptVariables.expandSystemPromptVariables(
-        basePrompt,
-        user?.id || null,
-        workspace?.id || null
-      );
-    return promptWithMemories({
-      systemPrompt,
-      userId: user?.id ?? null,
-      workspaceId: workspace?.id,
-      prompt,
-    });
+    const { chatPrompt } = require("../../../chats");
+    return chatPrompt(workspace, user, { prompt });
   }
 
   /**

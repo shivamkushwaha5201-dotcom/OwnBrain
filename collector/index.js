@@ -32,7 +32,13 @@ if (
     })
   );
 }
-app.use(cors({ origin: true }));
+app.use((req, res, next) => {
+  if (!/^127[.]0[.]0[.]1:(3001|8888)$/.test(req.headers.host) ||
+      (req.headers.origin && req.headers.origin !== "http://127.0.0.1:3001"))
+    return res.sendStatus(403);
+  res.setHeader("Content-Security-Policy", "default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://127.0.0.1:3001 blob: data:; frame-ancestors 'none'");
+  next();
+});
 app.use(
   bodyParser.text({ limit: FILE_LIMIT }),
   bodyParser.json({ limit: FILE_LIMIT }),
@@ -223,7 +229,7 @@ app.all("*", function (_, response) {
 });
 
 app
-  .listen(COLLECTOR_PORT, async () => {
+  .listen(COLLECTOR_PORT, "127.0.0.1", async () => {
     await wipeCollectorStorage();
     console.log(`Document processor app listening on port ${COLLECTOR_PORT}`);
   })

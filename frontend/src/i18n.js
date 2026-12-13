@@ -7,7 +7,17 @@ i18next
   // https://github.com/i18next/i18next-browser-languageDetector/blob/9efebe6ca0271c3797bc09b84babf1ba2d9b4dbb/src/index.js#L11
   .use(initReactI18next) // Initialize i18n for React
   .use(LanguageDetector)
+  .use({
+    type: "postProcessor",
+    name: "ownBrainBrand",
+    process(value) {
+      return typeof value === "string"
+        ? value.replace(/\bAnythingLLM\b(?! Cloud| Community Hub| Browser Extension)/g, "OwnBrain")
+        : value;
+    },
+  })
   .init({
+    postProcess: "ownBrainBrand",
     fallbackLng: "en",
     debug: import.meta.env.DEV,
     defaultNS,

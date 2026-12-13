@@ -14,6 +14,21 @@ import { baseHeaders } from "@/utils/request";
  */
 
 const Memory = {
+  async saveTaught(slug, content, replaceId) {
+    const response = await fetch(
+      `${API_BASE}/workspaces/${encodeURIComponent(slug)}/teach`,
+      {
+        method: "POST",
+        headers: { ...baseHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ content: content.trim(), replaceId }),
+      }
+    );
+    const { memory, error } = await response.json();
+    if (!response.ok || !memory)
+      throw new Error(error || "Could not save the memory.");
+    return memory;
+  },
+
   /**
    * Fetch all memories (global + workspace) for a workspace.
    * @param {string} slug

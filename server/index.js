@@ -66,7 +66,13 @@ if (
     })
   );
 }
-app.use(cors({ origin: true }));
+app.use((req, res, next) => {
+  if (!/^127[.]0[.]0[.]1:(3001|8888)$/.test(req.headers.host) ||
+      (req.headers.origin && req.headers.origin !== "http://127.0.0.1:3001"))
+    return res.sendStatus(403);
+  res.setHeader("Content-Security-Policy", "default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://127.0.0.1:3001 blob: data:; frame-ancestors 'none'");
+  next();
+});
 // Embed endpoints are public-facing and only accept small payloads, so parse them
 // first with a tight limit. The global parsers below skip already-parsed bodies.
 app.use("/api/embed", [

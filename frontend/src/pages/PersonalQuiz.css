@@ -1,0 +1,18 @@
+.ownbrain-onboarding {
+  background: #18181b;
+  color: #fafafa;
+  color-scheme: dark;
+}
+.ownbrain-onboarding :is(input, textarea) {
+  background: #27272a;
+  color: #fafafa;
+  border: 1px solid #71717a;
+}
+.ownbrain-onboarding :is(input, textarea)::placeholder {
+  color: #b4b4bd;
+  opacity: 1;
+}
+.ownbrain-onboarding :is(input, textarea, button):focus-visible {
+  outline: 2px solid #8de9ce;
+  outline-offset: 2px;
+}

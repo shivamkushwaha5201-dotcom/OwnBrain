@@ -177,6 +177,7 @@ class ModelPricing {
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
     this.#loadFromDisk();
+    if (process.env.PERSONAL_LOCAL) return;
     if (this.#isCacheStale() || !this.#pricing || !this.#reasoning) {
       this.bootRefresh = this.#refresh()
         .then(() => {

@@ -153,8 +153,10 @@ async function recentChatHistory({
 async function chatPrompt(workspace, user = null, opts = {}) {
   const { SystemSettings } = require("../../models/systemSettings");
   const { promptWithMemories } = require("../memories");
-  const basePrompt =
-    workspace?.openAiPrompt ?? SystemSettings.saneDefaultSystemPrompt;
+  const { splitLegacyNotes, taughtContext } = require("../memories/taught");
+  const { basePrompt, notes } = splitLegacyNotes(
+    workspace?.openAiPrompt ?? SystemSettings.saneDefaultSystemPrompt
+  );
   const systemPrompt = await SystemPromptVariables.expandSystemPromptVariables(
     basePrompt,
     user?.id,
@@ -166,16 +168,22 @@ async function chatPrompt(workspace, user = null, opts = {}) {
   if (opts.skipMemories === true)
     return appendChatSummary(systemPrompt, opts.summary);
 
-  return appendChatSummary(
-    await promptWithMemories({
-      systemPrompt,
-      userId: user?.id ?? null,
-      workspaceId: workspace?.id,
-      prompt: opts.prompt ?? "",
-      rawHistory: opts.rawHistory ?? [],
-    }),
-    opts.summary
-  );
+  const memoryOptions = {
+    userId: user?.id ?? null,
+    workspaceId: workspace?.id,
+    prompt: opts.prompt ?? "",
+    rawHistory: opts.rawHistory ?? [],
+  };
+  const [promptWithOptionalMemories, approvedKnowledge] = await Promise.all([
+    promptWithMemories({ systemPrompt, ...memoryOptions }),
+    taughtContext({ ...memoryOptions, legacyNotes: notes }),
+  ]);
+  return [
+    appendChatSummary(promptWithOptionalMemories, opts.summary),
+    approvedKnowledge,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 // We use this util function to deduplicate sources from similarity searching

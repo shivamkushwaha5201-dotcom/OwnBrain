@@ -21,7 +21,10 @@ async function memoryFeatureEnabled(_req, response, next) {
  */
 async function validateMemoryOwner(request, response, next) {
   try {
-    const clause = { id: Number(request.params.memoryId) };
+    const clause = {
+      id: Number(request.params.memoryId),
+      scope: { in: ["workspace", "global"] },
+    };
     if (response.locals.multiUserMode) {
       const user = await userFromSession(request, response);
       clause.userId = user?.id ?? null;
@@ -40,6 +43,97 @@ async function validateMemoryOwner(request, response, next) {
 
 function memoryEndpoints(app) {
   if (!app) return;
+
+  const teachAccess = [
+    validatedRequest,
+    flexUserRoleValid([ROLES.all]),
+    validWorkspaceSlug,
+  ];
+  app.get("/workspaces/:slug/teach", teachAccess, async (request, response) => {
+    try {
+      const user = await userFromSession(request, response);
+      const notes = await Memory.taughtForWorkspace(
+        user?.id,
+        response.locals.workspace.id
+      );
+      return response.json({ notes });
+    } catch (error) {
+      console.error("[Teach] Could not read memories:", error.message);
+      return response
+        .status(500)
+        .json({ error: "Could not load saved notes." });
+    }
+  });
+
+  app.delete(
+    "/workspaces/:slug/teach/:id",
+    teachAccess,
+    async (request, response) => {
+      const id = Number(request.params.id);
+      if (!Number.isSafeInteger(id) || id < 1)
+        return response.status(400).json({ error: "Invalid memory ID." });
+      try {
+        const user = await userFromSession(request, response);
+        const deleted = await Memory.deleteTaught(
+          user?.id,
+          response.locals.workspace.id,
+          id
+        );
+        if (!deleted)
+          return response
+            .status(404)
+            .json({ error: "Saved memory not found." });
+        return response.json({ deleted: true });
+      } catch (error) {
+        console.error("[Teach] Could not delete memory:", error.message);
+        return response
+          .status(500)
+          .json({ error: "Could not delete the memory." });
+      }
+    }
+  );
+
+  app.post(
+    "/workspaces/:slug/teach",
+    teachAccess,
+    async (request, response) => {
+      try {
+        const { content, replaceId } = reqBody(request) ?? {};
+        if (
+          typeof content !== "string" ||
+          !content.trim() ||
+          content.trim().length > 500
+        )
+          return response
+            .status(400)
+            .json({ error: "Enter a note of 1 to 500 characters." });
+
+        if (
+          replaceId !== undefined &&
+          (!Number.isSafeInteger(replaceId) || replaceId < 1)
+        )
+          return response
+            .status(400)
+            .json({ error: "Invalid note to replace." });
+
+        const user = await userFromSession(request, response);
+        const memory = await Memory.teach(
+          user?.id,
+          response.locals.workspace.id,
+          content.trim(),
+          replaceId
+        );
+        if (!memory)
+          return response.status(404).json({ error: "Saved note not found." });
+        return response.status(replaceId ? 200 : 201).json({ memory });
+      } catch (error) {
+        console.error("[Teach] Could not save memory:", error.message);
+        return response
+          .status(500)
+          .json({ error: "Could not save the note. Please try again." });
+      }
+    }
+  );
 
   app.get(
     "/workspaces/:slug/memories",

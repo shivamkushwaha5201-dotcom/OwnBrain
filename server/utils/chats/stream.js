@@ -6,6 +6,7 @@ const { getVectorDbClass, resolveProviderConnector } = require("../helpers");
 const { addChatCostToMetrics } = require("../helpers/modelPricing");
 const { writeResponseChunk } = require("../helpers/chat/responses");
 const { abortConnectorOnClientDisconnect } = require("../helpers/abortSignals");
+const { recallTaughtFact } = require("../memories/taught");
 const { grepAgents } = require("./agents");
 const {
   grepCommand,
@@ -49,6 +50,33 @@ async function streamChatWithWorkspace(
     );
     writeResponseChunk(response, data);
     return;
+  }
+
+  if (chatMode !== "query" && attachments.length === 0) {
+    const fact = await recallTaughtFact(workspace, user, updatedMessage);
+    if (fact !== null) {
+      const { chat } = await WorkspaceChats.new({
+        workspaceId: workspace.id,
+        prompt: message,
+        response: { text: fact, sources: [], type: chatMode, attachments },
+        threadId: thread?.id ?? null,
+        user,
+      });
+      writeResponseChunk(response, {
+        uuid,
+        type: "textResponseChunk",
+        textResponse: fact,
+        sources: [],
+        close: false,
+      });
+      return writeResponseChunk(response, {
+        uuid,
+        type: "finalizeResponseStream",
+        chatId: chat?.id,
+        close: true,
+        error: false,
+      });
+    }
   }
 
   // If is agent enabled chat we will exit this flow early.

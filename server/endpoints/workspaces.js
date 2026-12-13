@@ -52,9 +52,16 @@ const {
   workspaceDeletionProtection,
 } = require("../utils/middleware/workspaceDeletionProtection");
 
+const personal = require("../utils/personal");
 function workspaceEndpoints(app) {
   if (!app) return;
 
+  app.post(
+    "/personal/question",
+    validatedRequest,
+    flexPermissionValid(PERMISSIONS.workspacesCreate),
+    personal.followUp
+  );
   app.post(
     "/workspace/new",
     [validatedRequest, flexPermissionValid(PERMISSIONS.workspacesCreate)],
@@ -62,7 +69,13 @@ function workspaceEndpoints(app) {
       try {
         const user = await userFromSession(request, response);
         const { name = null } = reqBody(request);
-        const { workspace, message } = await Workspace.new(name, user?.id);
+        const { workspace, message } = await Workspace.new(
+          name,
+          user?.id,
+          reqBody(request)?.profile
+            ? personal.instructions(reqBody(request).profile)
+            : {}
+        );
         await Telemetry.sendTelemetry(
           "workspace_created",
           {
@@ -790,12 +803,12 @@ function workspaceEndpoints(app) {
         // Get threadId we are branching from if that request body is sent
         // and is a valid thread slug.
         const threadId = !!threadSlug
-          ? (
+          ? ((
               await WorkspaceThread.get({
                 slug: String(threadSlug),
                 workspace_id: workspace.id,
               })
-            )?.id ?? null
+            )?.id ?? null)
           : null;
         const chatsToFork = await WorkspaceChats.where(
           {

@@ -10,7 +10,7 @@ import PrivateRoute, {
 } from "@/components/PrivateRoute";
 import Login from "@/pages/Login";
 import SimpleSSOPassthrough from "@/pages/Login/SSO/simple";
-import OnboardingFlow from "@/pages/OnboardingFlow";
+import OnboardingFlow from "@/pages/PersonalQuiz";
 import "@/index.css";
 
 const isDev = import.meta.env.DEV;

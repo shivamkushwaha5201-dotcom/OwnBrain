@@ -1,3 +1,4 @@
+import Teach from "./Teach";
 import { useState, useRef, useEffect } from "react";
 import debounce from "lodash.debounce";
 import { ArrowUp, At } from "@phosphor-icons/react";
@@ -380,6 +381,7 @@ export default function PromptInput({
               <div className="flex justify-between items-center pt-3.5 pb-3">
                 <div className="flex items-center gap-x-0.25">
                   <div className="flex items-center gap-x-1">
+                    <Teach key={workspace.slug} slug={workspace.slug} />
                     <AttachItem
                       workspaceSlug={workspaceSlug}
                       workspaceThreadSlug={threadSlug}

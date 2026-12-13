@@ -31,9 +31,9 @@ function bootSSL(app, port = 3001) {
     const server = https.createServer(credentials, app);
 
     server
-      .listen(port, async () => {
+      .listen(port, "127.0.0.1", async () => {
         await migrateWebBrowsingToDefault(); // must run before markOnboarded() so a fresh instance is not mistaken for an existing one.
-        await markOnboarded();
+        if (!process.env.PERSONAL_LOCAL) await markOnboarded();
         await setupTelemetry();
         new CommunicationKey(true);
         new EncryptionManager();
@@ -65,9 +65,9 @@ function bootHTTP(app, port = 3001) {
   if (!app) throw new Error('No "app" defined - crashing!');
 
   app
-    .listen(port, async () => {
+    .listen(port, "127.0.0.1", async () => {
       await migrateWebBrowsingToDefault(); // must run before markOnboarded() so a fresh instance is not mistaken for an existing one.
-      await markOnboarded();
+      if (!process.env.PERSONAL_LOCAL) await markOnboarded();
       await setupTelemetry();
       new CommunicationKey(true);
       new EncryptionManager();
